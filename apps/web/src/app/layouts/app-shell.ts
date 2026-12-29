@@ -159,9 +159,17 @@ import { TenantContextService } from '../core/tenant/tenant-context.service';
             {{ 'shell.pastDueBanner' | t }}
             @if (ctx.can('billing.manage')) { <a routerLink="/settings/billing" class="ms-2 font-semibold underline">{{ 'shell.goToBilling' | t }}</a> }
           </div>
-        } @else if (trialDaysLeft() !== null) {
-          <div class="border-b border-accent/20 bg-accent-soft px-4 py-2 text-sm text-ink">
-            {{ 'shell.trialBanner' | t: { days: trialDaysLeft(), plan: i18n.pick(c.subscription?.plan_name_en, c.subscription?.plan_name_ar) } }}
+        } @else if (showTrialBanner()) {
+          <div class="flex items-center justify-between gap-2 border-b border-accent/20 bg-accent-soft px-4 py-1.5 text-sm text-ink">
+            <span>{{ 'shell.trialBanner' | t: { days: trialDaysLeft(), plan: i18n.pick(c.subscription?.plan_name_en, c.subscription?.plan_name_ar) } }}</span>
+            <button
+              type="button"
+              class="btn-icon h-8 w-8 shrink-0 text-ink/70 hover:bg-black/10 hover:text-ink dark:hover:bg-white/10"
+              (click)="dismissTrialBanner()"
+              [attr.aria-label]="'common.close' | t"
+            >
+              <svg lucideIcon="x" [size]="16"></svg>
+            </button>
           </div>
         }
       }
@@ -184,6 +192,7 @@ export class AppShell {
   protected readonly menuOpen = signal(false);
   /** Compact icon rail by default on 1024x768 (<1280px); persisted once toggled. */
   protected readonly collapsed = signal(this.initialCollapsed());
+  private readonly dismissedTrialKey = signal(this.readDismissedTrial());
 
   protected readonly businessName = computed(() => {
     const t = this.ctx.context()?.tenant;
@@ -208,6 +217,18 @@ export class AppShell {
     const sub = this.ctx.context()?.subscription;
     if (sub?.status !== 'trialing' || !sub.trial_ends_at) return null;
     return Math.max(0, Math.ceil((new Date(sub.trial_ends_at).getTime() - Date.now()) / 86_400_000));
+  });
+
+  private readonly trialBannerKey = computed(() => {
+    const c = this.ctx.context();
+    const end = c?.subscription?.trial_ends_at;
+    return c?.tenant?.id && end ? `${c.tenant.id}:${end}` : null;
+  });
+
+  protected readonly showTrialBanner = computed(() => {
+    if (this.trialDaysLeft() === null) return false;
+    const key = this.trialBannerKey();
+    return !key || this.dismissedTrialKey() !== key;
   });
 
   protected readonly sections = computed(() => {
@@ -256,6 +277,25 @@ export class AppShell {
     return typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerWidth < 1280;
   }
 
+  protected dismissTrialBanner(): void {
+    const key = this.trialBannerKey();
+    if (!key) return;
+    this.dismissedTrialKey.set(key);
+    try {
+      localStorage.setItem('sz.trialBannerDismissed', key);
+    } catch {
+      /* ignore storage errors */
+    }
+  }
+
+  private readDismissedTrial(): string | null {
+    try {
+      return localStorage.getItem('sz.trialBannerDismissed');
+    } catch {
+      return null;
+    }
+  }
+
   protected async checkUpdates(): Promise<void> {
     const found = await this.updates.check();
     // When found, the service worker downloads it and the update banner appears.
@@ -263,6 +303,12 @@ export class AppShell {
   }
 
   protected async signOut(): Promise<void> {
+    this.dismissedTrialKey.set(null);
+    try {
+      localStorage.removeItem('sz.trialBannerDismissed');
+    } catch {
+      /* ignore storage errors */
+    }
     await this.auth.signOut();
     this.ctx.clear();
     await this.router.navigateByUrl('/auth/login');
