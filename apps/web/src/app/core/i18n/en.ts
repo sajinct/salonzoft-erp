@@ -59,6 +59,7 @@ export const en = {
   'shell.lightMode': 'Light mode',
   'shell.darkMode': 'Dark mode',
   'shell.openMenu': 'Open menu',
+  'shell.toggleSidebar': 'Toggle sidebar',
   'shell.trialBanner': 'Free trial — {days} day(s) left on the {plan} plan.',
   'shell.notOperational': 'Your subscription is inactive. Most features are paused until billing is resolved.',
 
@@ -574,6 +575,7 @@ export const en = {
   'pos.balanceDue': 'Balance due',
   'pos.amount': 'Amount',
   'pos.tendered': 'Cash given',
+  'pos.exact': 'Exact',
   'pos.changeDue': 'Change to give',
   'pos.reference': 'Reference',
   'pos.referenceHint': 'Last 4 digits / approval code',

@@ -80,32 +80,36 @@ const blankLine = (patch: Partial<UiLine> & Pick<UiLine, 'kind' | 'description'>
       }
     </sz-page-header>
 
-    <div class="grid gap-5 lg:grid-cols-[1fr_26rem]">
+    <div class="grid gap-4 lg:h-[calc(100dvh-9.25rem)] lg:grid-cols-[1fr_23.5rem]">
       <!-- Catalogue -->
-      <section class="min-w-0">
-        <div class="mb-3 flex flex-wrap items-center gap-2">
+      <section class="flex min-h-0 min-w-0 flex-col">
+        <div class="no-scrollbar mb-2.5 flex shrink-0 items-center gap-2 overflow-x-auto pb-0.5">
           @for (t of tabs(); track t) {
-            <button type="button" [class]="tab() === t ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'" (click)="tab.set(t)">{{ 'pos.tab.' + t | tx }}</button>
+            <button type="button" class="shrink-0" [class]="tab() === t ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'" (click)="tab.set(t)">{{ 'pos.tab.' + t | tx }}</button>
           }
-          <span class="mx-1 h-6 w-px bg-line"></span>
-          <button type="button" class="btn-secondary btn-sm" (click)="addVoucher(null)"><svg lucideIcon="gift" [size]="14"></svg>{{ 'pos.giftVoucher' | t }}</button>
-          <button type="button" class="btn-secondary btn-sm" (click)="addCustom()"><svg lucideIcon="plus" [size]="14"></svg>{{ 'pos.customItem' | t }}</button>
+          <span class="mx-0.5 h-6 w-px shrink-0 bg-line"></span>
+          <button type="button" class="btn-secondary btn-sm shrink-0" (click)="addVoucher(null)"><svg lucideIcon="gift" [size]="15"></svg>{{ 'pos.giftVoucher' | t }}</button>
+          <button type="button" class="btn-secondary btn-sm shrink-0" (click)="addCustom()"><svg lucideIcon="plus" [size]="15"></svg>{{ 'pos.customItem' | t }}</button>
         </div>
 
         @if (tab() === 'services') {
-          <div class="mb-3 flex flex-wrap items-center gap-2">
-            <input type="search" class="input max-w-xs" [placeholder]="'services.search' | t" [value]="query()" (input)="query.set($any($event.target).value)" />
-            <button type="button" [class]="category() === null ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'" (click)="category.set(null)">{{ 'common.all' | t }}</button>
-            @for (c of categories(); track c.id) {
-              <button type="button" [class]="category() === c.id ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'" (click)="category.set(c.id)">{{ i18n.pick(c.name_en, c.name_ar) }}</button>
-            }
+          <div class="mb-2.5 flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+            <input type="search" class="input h-10 sm:w-52 sm:shrink-0" [placeholder]="'services.search' | t" [value]="query()" (input)="query.set($any($event.target).value)" />
+            <div class="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
+              <button type="button" class="shrink-0" [class]="category() === null ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'" (click)="category.set(null)">{{ 'common.all' | t }}</button>
+              @for (c of categories(); track c.id) {
+                <button type="button" class="shrink-0" [class]="category() === c.id ? 'btn-primary btn-sm' : 'btn-secondary btn-sm'" (click)="category.set(c.id)">{{ i18n.pick(c.name_en, c.name_ar) }}</button>
+              }
+            </div>
           </div>
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+          <div class="grid min-h-0 flex-1 auto-rows-max grid-cols-2 content-start gap-2.5 overflow-y-auto overscroll-contain pb-2 sm:grid-cols-3 xl:grid-cols-4">
             @for (s of tiles(); track s.id) {
-              <button type="button" class="card flex flex-col items-start gap-1 p-3 text-start transition hover:border-primary" [disabled]="busy()" (click)="addService(s)">
-                <span class="h-1.5 w-8 rounded-full" [style.background]="s.color || 'var(--sz-primary)'"></span>
-                <span class="line-clamp-2 text-sm font-semibold">{{ i18n.pick(s.name_en, s.name_ar) }}</span>
-                <span class="num text-xs text-muted">
+              <button type="button" class="card flex min-h-[5.25rem] flex-col items-start justify-between gap-1.5 p-3.5 text-start transition hover:border-primary active:scale-[0.98]" [disabled]="busy()" (click)="addService(s)">
+                <div class="w-full space-y-1.5">
+                  <span class="block h-1.5 w-8 rounded-full" [style.background]="s.color || 'var(--sz-primary)'"></span>
+                  <span class="line-clamp-2 text-sm font-semibold leading-snug">{{ i18n.pick(s.name_en, s.name_ar) }}</span>
+                </div>
+                <span class="num text-xs font-medium text-muted">
                   @if (s.price_type === 'variable') { {{ 'services.priceType.variable' | t }} }
                   @else { @if (s.price_type === 'from') { {{ 'services.from' | t }} } {{ s.price | money }} }
                 </span>
@@ -115,33 +119,33 @@ const blankLine = (patch: Partial<UiLine> & Pick<UiLine, 'kind' | 'description'>
             }
           </div>
         } @else if (tab() === 'products') {
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+          <div class="grid min-h-0 flex-1 auto-rows-max grid-cols-2 content-start gap-2.5 overflow-y-auto overscroll-contain pb-2 sm:grid-cols-3 xl:grid-cols-4">
             @for (p of retail(); track p.product_id) {
-              <button type="button" class="card flex flex-col items-start gap-1 p-3 text-start hover:border-primary disabled:opacity-50" [disabled]="p.quantity <= 0" (click)="addProduct(p)">
-                <span class="line-clamp-2 text-sm font-semibold">{{ i18n.pick(p.name_en, p.name_ar) }}</span>
-                <span class="num text-xs text-muted">{{ p.sale_price | money }} · {{ 'pos.inStock' | t: { n: p.quantity } }}</span>
+              <button type="button" class="card flex min-h-[5.25rem] flex-col items-start justify-between gap-1.5 p-3.5 text-start transition hover:border-primary active:scale-[0.98] disabled:opacity-50" [disabled]="p.quantity <= 0" (click)="addProduct(p)">
+                <span class="line-clamp-2 text-sm font-semibold leading-snug">{{ i18n.pick(p.name_en, p.name_ar) }}</span>
+                <span class="num text-xs font-medium text-muted">{{ p.sale_price | money }} · {{ 'pos.inStock' | t: { n: p.quantity } }}</span>
               </button>
             } @empty {
               <div class="col-span-full card"><sz-state icon="package" [heading]="'inventory.noProducts' | t" /></div>
             }
           </div>
         } @else if (tab() === 'packages') {
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div class="grid min-h-0 flex-1 auto-rows-max grid-cols-2 content-start gap-2.5 overflow-y-auto overscroll-contain pb-2 sm:grid-cols-3">
             @for (p of activePackages(); track p.id) {
-              <button type="button" class="card flex flex-col items-start gap-1 p-3 text-start hover:border-primary" (click)="addPackage(p)">
-                <span class="text-sm font-semibold">{{ i18n.pick(p.name_en, p.name_ar) }}</span>
-                <span class="num text-xs text-muted">{{ p.price | money }}@if (p.validity_days) { · {{ 'packages.validDays' | t: { n: p.validity_days } }} }</span>
+              <button type="button" class="card flex min-h-[5.25rem] flex-col items-start justify-between gap-1.5 p-3.5 text-start transition hover:border-primary active:scale-[0.98]" (click)="addPackage(p)">
+                <span class="text-sm font-semibold leading-snug">{{ i18n.pick(p.name_en, p.name_ar) }}</span>
+                <span class="num text-xs font-medium text-muted">{{ p.price | money }}@if (p.validity_days) { · {{ 'packages.validDays' | t: { n: p.validity_days } }} }</span>
               </button>
             } @empty {
               <div class="col-span-full card"><sz-state icon="gift" [heading]="'packages.empty' | t" /></div>
             }
           </div>
         } @else {
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div class="grid min-h-0 flex-1 auto-rows-max grid-cols-2 content-start gap-2.5 overflow-y-auto overscroll-contain pb-2 sm:grid-cols-3">
             @for (m of activeMemberships(); track m.id) {
-              <button type="button" class="card flex flex-col items-start gap-1 p-3 text-start hover:border-primary" (click)="addMembership(m)">
-                <span class="text-sm font-semibold">{{ i18n.pick(m.name_en, m.name_ar) }}</span>
-                <span class="num text-xs text-muted">{{ m.price | money }} · −{{ m.service_discount_percent }}% · {{ 'packages.validDays' | t: { n: m.duration_days } }}</span>
+              <button type="button" class="card flex min-h-[5.25rem] flex-col items-start justify-between gap-1.5 p-3.5 text-start transition hover:border-primary active:scale-[0.98]" (click)="addMembership(m)">
+                <span class="text-sm font-semibold leading-snug">{{ i18n.pick(m.name_en, m.name_ar) }}</span>
+                <span class="num text-xs font-medium text-muted">{{ m.price | money }} · −{{ m.service_discount_percent }}% · {{ 'packages.validDays' | t: { n: m.duration_days } }}</span>
               </button>
             } @empty {
               <div class="col-span-full card"><sz-state icon="gift" [heading]="'packages.noMemberships' | t" /></div>
@@ -150,27 +154,27 @@ const blankLine = (patch: Partial<UiLine> & Pick<UiLine, 'kind' | 'description'>
         }
       </section>
 
-      <!-- Cart -->
-      <aside class="card flex flex-col self-start lg:sticky lg:top-4">
-        <div class="border-b border-line p-4">
+      <!-- Cart (always anchored inside 1024x768 viewport so Charge stays visible) -->
+      <aside class="card flex min-h-0 flex-col overflow-hidden">
+        <div class="shrink-0 border-b border-line p-3">
           @if (customer(); as c) {
             <div class="flex items-center gap-2">
-              <svg lucideIcon="user-round" [size]="16" class="text-muted"></svg>
+              <svg lucideIcon="user-round" [size]="16" class="shrink-0 text-muted"></svg>
               <span class="flex-1 truncate font-medium">{{ c.first_name }} {{ c.last_name }}</span>
               <span class="num text-xs text-muted" dir="ltr">{{ c.mobile }}</span>
-              <button type="button" class="btn-icon h-7 w-7" (click)="setCustomer(null)" [attr.aria-label]="'common.remove' | t"><svg lucideIcon="x" [size]="14"></svg></button>
+              <button type="button" class="btn-icon h-9 w-9" (click)="setCustomer(null)" [attr.aria-label]="'common.remove' | t"><svg lucideIcon="x" [size]="16"></svg></button>
             </div>
             @if (wallet(); as w) {
-              <div class="mt-2 space-y-1.5 text-xs">
+              <div class="mt-2 max-h-28 space-y-1.5 overflow-y-auto text-xs">
                 @if (w.membership; as m) {
                   <p class="badge-primary">{{ i18n.pick(m.name_en, m.name_ar) }} · −{{ m.discount_percent }}%</p>
                 }
                 @for (p of w.packages; track p.id) {
                   @for (b of p.balances; track b.service_id) {
                     @if (b.remaining > 0) {
-                      <div class="flex items-center gap-2 rounded-lg bg-surface-2 px-2 py-1">
+                      <div class="flex items-center gap-2 rounded-xl bg-surface-2 px-2.5 py-1.5">
                         <span class="flex-1">{{ i18n.pick(p.name_en, p.name_ar) }}: {{ i18n.pick(b.service_name_en, b.service_name_ar) }} <strong>{{ b.remaining }}/{{ b.total }}</strong></span>
-                        <button type="button" class="btn-ghost btn-sm h-6" (click)="redeem(p.id, b.service_id, b.service_name_en, b.service_name_ar)">{{ 'pos.use' | t }}</button>
+                        <button type="button" class="btn-secondary h-8 px-3 text-xs" (click)="redeem(p.id, b.service_id, b.service_name_en, b.service_name_ar)">{{ 'pos.use' | t }}</button>
                       </div>
                     }
                   }
@@ -179,7 +183,7 @@ const blankLine = (patch: Partial<UiLine> & Pick<UiLine, 'kind' | 'description'>
                   <div class="flex items-center gap-2">
                     <span class="flex-1">{{ 'pos.loyaltyPoints' | t: { n: l.points } }}</span>
                     @if (l.points >= l.min_redeem && l.points > 0) {
-                      <button type="button" class="btn-ghost btn-sm h-6" (click)="redeemPoints(l.points)">{{ 'pos.redeemPoints' | t: { amount: (l.points * l.point_value | money) } }}</button>
+                      <button type="button" class="btn-secondary h-8 px-3 text-xs" (click)="redeemPoints(l.points)">{{ 'pos.redeemPoints' | t: { amount: (l.points * l.point_value | money) } }}</button>
                     }
                   </div>
                 }
@@ -189,41 +193,44 @@ const blankLine = (patch: Partial<UiLine> & Pick<UiLine, 'kind' | 'description'>
               </div>
             }
           } @else {
-            <input type="search" class="input" [placeholder]="'pos.customerSearch' | t" [value]="customerQuery()" (input)="searchCustomers($any($event.target).value)" />
+            <input type="search" class="input h-10" [placeholder]="'pos.customerSearch' | t" [value]="customerQuery()" (input)="searchCustomers($any($event.target).value)" />
             @if (customerResults().length > 0) {
-              <ul class="mt-1 divide-y divide-line rounded-xl border border-line">
+              <ul class="mt-1.5 max-h-44 divide-y divide-line overflow-y-auto rounded-xl border border-line">
                 @for (c of customerResults(); track c.id) {
-                  <li><button type="button" class="flex w-full justify-between px-3 py-1.5 text-start text-sm hover:bg-surface-2" (click)="setCustomer(c)">
-                    <span>{{ c.first_name }} {{ c.last_name }}</span><span class="num text-muted" dir="ltr">{{ c.mobile }}</span></button></li>
+                  <li><button type="button" class="flex min-h-11 w-full items-center justify-between px-3 py-2 text-start text-sm hover:bg-surface-2 active:bg-surface-2" (click)="setCustomer(c)">
+                    <span class="truncate font-medium">{{ c.first_name }} {{ c.last_name }}</span><span class="num ms-2 shrink-0 text-muted" dir="ltr">{{ c.mobile }}</span></button></li>
                 }
               </ul>
             }
           }
         </div>
 
-        <ul class="max-h-[50vh] flex-1 divide-y divide-line overflow-y-auto">
+        <ul class="min-h-0 flex-1 divide-y divide-line overflow-y-auto overscroll-contain">
           @for (l of lines(); track $index; let i = $index) {
             <li class="space-y-2 p-3 text-sm">
-              <div class="flex items-start gap-2">
-                <span class="flex-1 font-medium">{{ l.description }}
+              <div class="flex items-center gap-2">
+                <span class="flex-1 font-medium leading-snug">{{ l.description }}
                   @if (l.customer_package_id) { <span class="badge-success ms-1">{{ 'pos.fromPackage' | t }}</span> }
                   @if (l.memberPercent) { <span class="badge-primary ms-1">−{{ l.memberPercent }}%</span> }
                 </span>
-                <span class="num font-semibold">{{ l.total === null ? '…' : (l.total | money) }}</span>
-                <button type="button" class="btn-icon h-7 w-7" (click)="remove(i)" [attr.aria-label]="'common.remove' | t"><svg lucideIcon="trash-2" [size]="14"></svg></button>
+                <span class="num shrink-0 font-semibold">{{ l.total === null ? '…' : (l.total | money) }}</span>
+                <button type="button" class="btn-icon h-9 w-9 text-danger/80 hover:bg-danger-soft hover:text-danger" (click)="remove(i)" [attr.aria-label]="'common.remove' | t"><svg lucideIcon="trash-2" [size]="16"></svg></button>
               </div>
               @if (l.kind !== 'voucher' && l.kind !== 'membership') {
-                <div class="flex flex-wrap items-center gap-2">
-                  <input class="input num h-8 w-16" inputmode="decimal" dir="ltr" [value]="l.quantity" (change)="edit(i, 'quantity', $any($event.target).value)" [attr.aria-label]="'pos.quantity' | t" />
-                  <span class="text-muted">×</span>
-                  <input class="input num h-8 w-24" inputmode="decimal" dir="ltr" [value]="l.price ?? l.shownPrice ?? ''" [disabled]="!canEditPrice(l)"
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <div class="inline-flex items-center rounded-xl border border-line bg-surface">
+                    <button type="button" class="grid h-9 w-9 place-items-center text-ink hover:bg-surface-2 active:scale-95" (click)="stepQty(i, -1)" [attr.aria-label]="'−'"><svg lucideIcon="minus" [size]="14"></svg></button>
+                    <input class="num h-9 w-11 border-x border-line bg-transparent text-center text-sm font-medium focus:outline-none" inputmode="decimal" dir="ltr" [value]="l.quantity" (change)="edit(i, 'quantity', $any($event.target).value)" [attr.aria-label]="'pos.quantity' | t" />
+                    <button type="button" class="grid h-9 w-9 place-items-center text-ink hover:bg-surface-2 active:scale-95" (click)="stepQty(i, 1)" [attr.aria-label]="'+'"><svg lucideIcon="plus" [size]="14"></svg></button>
+                  </div>
+                  <input class="input num h-9 w-24 px-2.5" inputmode="decimal" dir="ltr" [value]="l.price ?? l.shownPrice ?? ''" [disabled]="!canEditPrice(l)"
                          (change)="edit(i, 'price', $any($event.target).value)" [attr.aria-label]="'services.price' | t" />
                   @if (canDiscount() && !l.customer_package_id) {
-                    <input class="input num h-8 w-20" inputmode="decimal" dir="ltr" [placeholder]="'pos.discount' | t" [value]="l.discount === '0' ? '' : l.discount"
+                    <input class="input num h-9 w-20 px-2.5" inputmode="decimal" dir="ltr" [placeholder]="'pos.discount' | t" [value]="l.discount === '0' ? '' : l.discount"
                            (change)="edit(i, 'discount', $any($event.target).value || '0')" [attr.aria-label]="'pos.discount' | t" />
                   }
                   @if (l.kind === 'service') {
-                    <select class="input h-8 min-w-0 flex-1" [value]="l.employee_id ?? ''" (change)="edit(i, 'employee', $any($event.target).value)" [attr.aria-label]="'appointments.staff' | t">
+                    <select class="input h-9 min-w-[7.5rem] flex-1 px-2.5" [value]="l.employee_id ?? ''" (change)="edit(i, 'employee', $any($event.target).value)" [attr.aria-label]="'appointments.staff' | t">
                       <option value="">{{ 'pos.noStaff' | t }}</option>
                       @for (e of employees(); track e.id) { <option [value]="e.id">{{ i18n.pick(e.name_en, e.name_ar) }}</option> }
                     </select>
@@ -236,17 +243,17 @@ const blankLine = (patch: Partial<UiLine> & Pick<UiLine, 'kind' | 'description'>
           }
         </ul>
 
-        <div class="space-y-1 border-t border-line p-4 text-sm">
+        <div class="shrink-0 space-y-1 border-t border-line bg-surface p-3.5 text-sm">
           @if (doc(); as d) {
             @if (d.discount_total > 0) { <p class="flex justify-between text-muted"><span>{{ 'pos.discount' | t }}</span><span class="num">−{{ d.discount_total | money }}</span></p> }
             <p class="flex justify-between text-muted"><span>{{ 'pos.subtotal' | t }}</span><span class="num">{{ d.subtotal | money }}</span></p>
             <p class="flex justify-between text-muted"><span>{{ 'pos.vat' | t }}@if (d.prices_include_vat && d.vat_total > 0) { ({{ 'pos.included' | t }}) }</span><span class="num">{{ d.vat_total | money }}</span></p>
             <p class="flex justify-between pt-1 text-lg font-semibold"><span>{{ 'pos.total' | t }}</span><span class="num">{{ d.total | money }}</span></p>
           }
-          <div class="flex gap-2 pt-3">
-            <button type="button" class="btn-secondary" [disabled]="!doc() || busy()" (click)="discard()">{{ 'pos.discard' | t }}</button>
-            <button type="button" class="btn-primary flex-1" [disabled]="lines().length === 0 || busy() || saving()" (click)="charge()">
-              <svg lucideIcon="receipt" [size]="16"></svg>{{ 'pos.charge' | t }}@if (doc(); as d) { · {{ d.total | money }} }
+          <div class="flex gap-2 pt-2">
+            <button type="button" class="btn-secondary h-12 px-4" [disabled]="!doc() || busy()" (click)="discard()">{{ 'pos.discard' | t }}</button>
+            <button type="button" class="btn-primary h-12 flex-1 text-base" [disabled]="lines().length === 0 || busy() || saving()" (click)="charge()">
+              <svg lucideIcon="receipt" [size]="18"></svg>{{ 'pos.charge' | t }}@if (doc(); as d) { · {{ d.total | money }} }
             </button>
           </div>
         </div>
@@ -509,6 +516,12 @@ export class PosPage implements OnInit {
   protected remove(index: number): void {
     this.lines.update((ls) => ls.filter((_, i) => i !== index));
     this.scheduleSave();
+  }
+
+  protected stepQty(index: number, delta: number): void {
+    const cur = parseAmount(this.lines()[index]?.quantity ?? '1') ?? 1;
+    const next = Math.max(1, Math.round((cur + delta) * 1000) / 1000);
+    this.edit(index, 'quantity', String(next));
   }
 
   protected edit(index: number, field: 'quantity' | 'price' | 'discount' | 'employee', value: string): void {

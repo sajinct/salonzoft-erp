@@ -41,13 +41,13 @@ export interface BookingDialogData {
   imports: [TranslatePipe, TranslateDynamicPipe, LucideDynamicIcon, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="card flex max-h-[94vh] w-[min(46rem,calc(100vw-2rem))] flex-col" role="dialog" aria-modal="true">
-      <header class="flex items-center justify-between border-b border-line px-6 py-4">
+    <div class="card flex max-h-[90dvh] w-[min(46rem,calc(100vw-2rem))] flex-col" role="dialog" aria-modal="true">
+      <header class="flex items-center justify-between border-b border-line px-5 py-3.5">
         <h2 class="text-lg font-semibold">{{ (data.appointment ? 'appointments.reschedule' : 'appointments.new') | t }}</h2>
         <button type="button" class="btn-icon" (click)="ref.close()" [attr.aria-label]="'common.close' | t"><svg lucideIcon="x" [size]="18"></svg></button>
       </header>
 
-      <div class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+      <div class="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
         <!-- Customer -->
         @if (!data.appointment) {
           <section>
@@ -66,9 +66,9 @@ export interface BookingDialogData {
                 }
               </div>
               @if (customerResults().length > 0) {
-                <ul class="mt-2 divide-y divide-line rounded-xl border border-line">
+                <ul class="mt-2 max-h-48 divide-y divide-line overflow-y-auto rounded-xl border border-line">
                   @for (c of customerResults(); track c.id) {
-                    <li><button type="button" class="flex w-full items-center gap-3 px-3 py-2 text-start text-sm hover:bg-surface-2" (click)="pickCustomer(c)">
+                    <li><button type="button" class="flex min-h-11 w-full items-center gap-3 px-3.5 py-2 text-start text-sm hover:bg-surface-2 active:bg-surface-2" (click)="pickCustomer(c)">
                       <span class="flex-1 font-medium">{{ c.first_name }} {{ c.last_name }}</span><span class="num text-muted" dir="ltr">{{ c.mobile }}</span>
                     </button></li>
                   }
@@ -129,9 +129,9 @@ export interface BookingDialogData {
           } @else if (slotOptions().length === 0) {
             <p class="text-sm text-muted">{{ 'appointments.noTimes' | t }}</p>
           } @else {
-            <div class="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto">
+            <div class="flex max-h-52 flex-wrap gap-2 overflow-y-auto overscroll-contain">
               @for (s of slotOptions(); track s.starts_at + s.employee_id) {
-                <button type="button" class="num rounded-lg border px-2.5 py-1 text-sm" dir="ltr"
+                <button type="button" class="num min-h-11 min-w-[4.5rem] rounded-xl border px-3 py-2 text-sm font-medium transition active:scale-[0.98]" dir="ltr"
                         [class]="slot() === s ? 'border-primary bg-primary text-on-primary' : 'border-line hover:border-primary'"
                         (click)="slot.set(s)" [title]="employeeName(s.employee_id)">{{ label(s.starts_at) }}</button>
               }

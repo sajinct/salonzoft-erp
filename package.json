@@ -13,15 +13,19 @@
     "web:start": "npm --prefix apps/web start",
     "web:build": "npm --prefix apps/web run build",
     "web:test": "npm --prefix apps/web test -- --watch=false",
-    "db:types": "supabase gen types typescript --local > apps/web/src/app/core/supabase/database.types.ts",
+    "db:types": "supabase --profile supabase/salonzoft.yaml gen types typescript --local > apps/web/src/app/core/supabase/database.types.ts",
     "db:types:offline": "node --liftoff-only scripts/gen-db-types.mjs",
     "test": "npm run test:db && npm run web:test && npm run web:build",
     "db:seed:demo": "node scripts/seed-demo.mjs",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium webkit",
-    "db:start": "supabase start",
-    "db:reset": "supabase db reset",
-    "db:lint": "supabase db lint"
+    "db:login": "supabase --profile supabase/salonzoft.yaml login",
+    "db:link": "supabase --profile supabase/salonzoft.yaml link --project-ref kbjyknzcneuhizhxkbwk",
+    "db:push": "supabase --profile supabase/salonzoft.yaml db push",
+    "db:migrations": "supabase --profile supabase/salonzoft.yaml migration list --remote",
+    "db:start": "supabase --profile supabase/salonzoft.yaml start",
+    "db:reset": "supabase --profile supabase/salonzoft.yaml db reset",
+    "db:lint": "supabase --profile supabase/salonzoft.yaml db lint"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.15",

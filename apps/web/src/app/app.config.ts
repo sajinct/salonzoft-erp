@@ -8,7 +8,7 @@ import {
   LucideShieldCheck, LucideSparkles, LucideStore, LucideSun, LucideTrash2, LucideTruck, LucideUpload,
   LucideUserRound, LucideUsers, LucideWallet, LucideX, provideLucideConfig, provideLucideIcons,
   LucideClipboardList, LucidePrinter, LucideChevronLeft, LucideArrowLeft, LucideFolderPlus, LucideKeyRound, LucidePhone, LucidePin, LucideSearch, LucideUserPlus, LucideUserX,
-  LucideCreditCard, LucideDownload,
+  LucideCreditCard, LucideDownload, LucideMinus, LucidePanelLeftClose, LucidePanelLeftOpen,
 } from '@lucide/angular';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
@@ -31,7 +31,7 @@ export const appConfig: ApplicationConfig = {
       LucideShieldCheck, LucideSparkles, LucideStore, LucideSun, LucideTrash2, LucideTruck, LucideUpload,
       LucideUserRound, LucideUsers, LucideWallet, LucideX,
       LucideClipboardList, LucidePrinter, LucideChevronLeft, LucideArrowLeft, LucideFolderPlus, LucideKeyRound, LucidePhone, LucidePin, LucideSearch, LucideUserPlus, LucideUserX,
-      LucideCreditCard, LucideDownload,
+      LucideCreditCard, LucideDownload, LucideMinus, LucidePanelLeftClose, LucidePanelLeftOpen,
     ),
   ],
 };

@@ -31,19 +31,19 @@ interface PlacedLine {
       }
     </sz-page-header>
 
-    <div class="mb-4 flex flex-wrap items-center gap-2">
+    <div class="mb-3 flex flex-wrap items-center gap-2">
       @if (ctx.branches().length > 1) {
         <select class="input w-48" [value]="branchId() ?? ''" (change)="ctx.setBranch($any($event.target).value)" [attr.aria-label]="'employees.branch' | t">
           @for (b of ctx.branches(); track b.id) { <option [value]="b.id">{{ i18n.pick(b.name_en, b.name_ar) }}</option> }
         </select>
       }
-      <div class="flex items-center gap-1">
-        <button type="button" class="btn-icon" (click)="shift(-1)" [attr.aria-label]="'appointments.previousDay' | t"><svg lucideIcon="chevron-left" [size]="18" class="rtl:rotate-180"></svg></button>
-        <button type="button" class="btn-secondary btn-sm" (click)="goToday()">{{ 'appointments.today' | t }}</button>
-        <button type="button" class="btn-icon" (click)="shift(1)" [attr.aria-label]="'appointments.nextDay' | t"><svg lucideIcon="chevron-right" [size]="18" class="rtl:rotate-180"></svg></button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" class="btn-icon border border-line bg-surface" (click)="shift(-1)" [attr.aria-label]="'appointments.previousDay' | t"><svg lucideIcon="chevron-left" [size]="20" class="rtl:rotate-180"></svg></button>
+        <button type="button" class="btn-secondary px-4" (click)="goToday()">{{ 'appointments.today' | t }}</button>
+        <button type="button" class="btn-icon border border-line bg-surface" (click)="shift(1)" [attr.aria-label]="'appointments.nextDay' | t"><svg lucideIcon="chevron-right" [size]="20" class="rtl:rotate-180"></svg></button>
       </div>
       <input type="date" class="input w-44" dir="ltr" [value]="date()" (change)="date.set($any($event.target).value)" [attr.aria-label]="'appointments.date' | t" />
-      <label class="ms-auto flex items-center gap-2 text-sm text-muted">
+      <label class="ms-auto flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-2 text-sm text-muted">
         <input type="checkbox" class="checkbox" [checked]="showCancelled()" (change)="showCancelled.set($any($event.target).checked)" />{{ 'appointments.showCancelled' | t }}
       </label>
     </div>
@@ -54,12 +54,12 @@ interface PlacedLine {
       @if (d.employees.length === 0) {
         <div class="card"><sz-state icon="calendar-days" [heading]="'appointments.noStaffTitle' | t" [message]="'appointments.noStaff' | t" /></div>
       } @else {
-        <div class="card overflow-x-auto">
-          <div class="grid min-w-full" [style.grid-template-columns]="'3.5rem repeat(' + d.employees.length + ', minmax(9rem, 1fr))'">
+        <div class="card max-h-[calc(100dvh-13.5rem)] overflow-auto overscroll-contain">
+          <div class="grid min-w-full" [style.grid-template-columns]="'3.5rem repeat(' + d.employees.length + ', minmax(9.5rem, 1fr))'">
             <!-- header row -->
             <div class="sticky top-0 z-10 border-b border-line bg-surface"></div>
             @for (e of d.employees; track e.id) {
-              <div class="sticky top-0 z-10 flex items-center gap-2 border-b border-s border-line bg-surface px-3 py-2">
+              <div class="sticky top-0 z-10 flex min-h-11 items-center gap-2 border-b border-s border-line bg-surface px-3 py-2.5">
                 <span class="h-2.5 w-2.5 shrink-0 rounded-full" [style.background]="e.color || 'var(--sz-primary)'"></span>
                 <span class="truncate text-sm font-semibold">{{ i18n.pick(e.name_en, e.name_ar) }}</span>
                 <span class="ms-auto text-xs text-muted">{{ countFor(e.id) }}</span>
@@ -169,7 +169,7 @@ export class AppointmentsPage {
     for (const a of this.visible()) {
       for (const line of a.lines) {
         const b = this.box(minutesInDay(line.starts_at, this.date(), tz), minutesInDay(line.ends_at, this.date(), tz));
-        (out[line.employee_id] ??= []).push({ line, appointment: a, top: b.top, height: Math.max(b.height, 22) });
+        (out[line.employee_id] ??= []).push({ line, appointment: a, top: b.top, height: Math.max(b.height, 34) });
       }
     }
     return out;

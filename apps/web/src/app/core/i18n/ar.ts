@@ -61,6 +61,7 @@ export const ar: Dictionary = {
   'shell.lightMode': 'الوضع الفاتح',
   'shell.darkMode': 'الوضع الداكن',
   'shell.openMenu': 'فتح القائمة',
+  'shell.toggleSidebar': 'تبديل الشريط الجانبي',
   'shell.trialBanner': 'فترة تجريبية مجانية — متبقٍ {days} يوم على باقة {plan}.',
   'shell.notOperational': 'اشتراكك غير نشط. معظم الميزات متوقفة حتى تتم تسوية الفوترة.',
 
@@ -576,6 +577,7 @@ export const ar: Dictionary = {
   'pos.balanceDue': 'المبلغ المستحق',
   'pos.amount': 'المبلغ',
   'pos.tendered': 'النقد المستلم',
+  'pos.exact': 'المبلغ بالضبط',
   'pos.changeDue': 'الباقي للعميل',
   'pos.reference': 'المرجع',
   'pos.referenceHint': 'آخر 4 أرقام / رمز الموافقة',

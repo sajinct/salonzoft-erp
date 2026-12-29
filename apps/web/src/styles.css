@@ -87,6 +87,13 @@ body {
   color: var(--sz-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* Eliminate 300ms double-tap zoom delay on touch screens across interactive controls. */
+button, a, input, select, textarea, label, [role="button"] {
+  touch-action: manipulation;
 }
 
 /* Numbers (money, counts) always render LTR with tabular digits, even in RTL. */
@@ -95,28 +102,28 @@ body {
 :focus-visible { outline: 2px solid var(--sz-primary); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------------------
-   Reusable component classes
+   Reusable component classes (sized for 1024x768 touch terminals: >=44px targets)
    --------------------------------------------------------------------------- */
 @utility card { @apply rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(35,26,34,0.04)]; }
 
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 h-11 text-sm font-semibold transition-[colors,transform] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 cursor-pointer select-none; }
 @utility btn-primary { @apply btn bg-primary text-on-primary hover:bg-primary-hover; }
 @utility btn-secondary { @apply btn border border-line bg-surface text-ink hover:bg-surface-2; }
 @utility btn-ghost { @apply btn text-ink hover:bg-surface-2; }
 @utility btn-danger { @apply btn bg-danger text-white hover:opacity-90; }
-@utility btn-sm { @apply h-8 px-3 text-xs rounded-lg; }
-@utility btn-icon { @apply btn h-9 w-9 px-0 text-muted hover:bg-surface-2 hover:text-ink; }
+@utility btn-sm { @apply h-10 px-3.5 text-xs rounded-xl; }
+@utility btn-icon { @apply btn h-11 w-11 px-0 text-muted hover:bg-surface-2 hover:text-ink; }
 
 @utility field { @apply flex flex-col gap-1.5; }
 @utility label { @apply text-sm font-medium text-ink; }
 @utility hint { @apply text-xs text-muted; }
 @utility error-text { @apply text-xs text-danger; }
-@utility input { @apply h-10 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-4 focus:ring-[var(--sz-ring)] disabled:bg-surface-2 disabled:text-muted; }
-textarea.input { @apply h-auto py-2; }
+@utility input { @apply h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none focus:ring-4 focus:ring-[var(--sz-ring)] disabled:bg-surface-2 disabled:text-muted; }
+textarea.input { @apply h-auto py-2.5; }
 .input.ng-invalid.ng-touched { @apply border-danger; }
-@utility checkbox { @apply h-4 w-4 rounded accent-[var(--sz-primary)] cursor-pointer; }
+@utility checkbox { @apply h-5 w-5 rounded accent-[var(--sz-primary)] cursor-pointer; }
 
-@utility badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold; }
+@utility badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
 @utility badge-primary { @apply badge bg-primary-soft text-primary; }
 @utility badge-success { @apply badge bg-success-soft text-success; }
 @utility badge-warning { @apply badge bg-warning-soft text-warning; }
@@ -124,10 +131,14 @@ textarea.input { @apply h-auto py-2; }
 @utility badge-muted { @apply badge bg-surface-2 text-muted; }
 
 @utility table { @apply w-full text-sm; }
-.table th { @apply px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-muted; }
-.table td { @apply px-4 py-3 border-t border-line align-middle; }
+.table th { @apply px-3.5 py-3 text-start text-xs font-semibold uppercase tracking-wide text-muted; }
+.table td { @apply px-3.5 py-3.5 border-t border-line align-middle; }
 
-@utility page-title { @apply font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-ink; }
+@utility page-title { @apply font-[family-name:var(--font-display)] text-xl sm:text-2xl font-semibold tracking-tight text-ink; }
+
+/* Hide scrollbars cleanly on horizontal touch chip rails while preserving swipe. */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 /* CDK overlay (dialogs) */
 .cdk-overlay-container { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }

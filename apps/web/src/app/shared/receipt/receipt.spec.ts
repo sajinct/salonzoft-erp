@@ -60,7 +60,8 @@ describe('renderReceiptHtml', () => {
     expect(html).toContain('شكراً لكم');
     expect(html).toContain('12/11/2026, 14:30'); // Muscat is UTC+4
     expect(html).toContain('class="p80"');
-    expect(html).toContain('@page{margin:0}');
+    expect(html).toContain('@page{size:80mm auto;margin:0}');
+    expect(renderReceiptHtml(doc, tpl({ paper: '58mm' }))).toContain('@page{size:58mm auto;margin:0}');
   });
 
   it('follows the language setting', () => {

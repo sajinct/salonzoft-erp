@@ -145,8 +145,9 @@ body{font-family:"Segoe UI",Tahoma,Arial,"Noto Sans Arabic",sans-serif;font-size
 .logo{display:block;margin:0 auto 4px;max-width:60%;max-height:22mm;object-fit:contain}
 hr{border:0;border-top:1px dashed #000;margin:6px 0}
 .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.row>:last-child{text-align:end}
-.it{padding:3px 0}
+.row>:first-child{min-width:0;overflow-wrap:anywhere}
+.row>:last-child{text-align:end;flex-shrink:0}
+.it{padding:3px 0;overflow-wrap:anywhere}
 .g{display:inline-flex;gap:5px;align-items:baseline}
 .tot{font-size:1.2em;font-weight:700}
 table{width:100%;border-collapse:collapse}
@@ -155,12 +156,12 @@ th{border-bottom:1px solid #000;font-size:.9em}
 td{border-bottom:1px solid #ddd}
 th.e,td.e{text-align:end}
 .sum{margin-inline-start:auto;width:60%;margin-top:8px}
-body.p80{width:72mm;padding:2mm 1mm 6mm}
-body.p58{width:48mm;padding:2mm 0 6mm;font-size:11px}
+body.p80{width:100%;max-width:76mm;margin:0 auto;padding:2mm 4mm 6mm}
+body.p58{width:100%;max-width:54mm;margin:0 auto;padding:2mm 3mm 6mm;font-size:11px}
 body.pa4{font-size:13px}
 body.pa4 hr{border-top-style:solid;border-top-color:#999;margin:12px 0}
 body.pa4 .sum{width:45%}
-@media screen{body{margin:0 auto}body.pa4{padding:10mm;max-width:210mm}}
+@media screen{body.pa4{margin:0 auto;padding:10mm;max-width:210mm}}
 `;
 
 /** Build the whole printable document. `logoUrl` is only used when the template shows the logo. */
@@ -261,7 +262,8 @@ export function renderReceiptHtml(doc: ReceiptDoc, tpl: ReceiptTemplate, logoUrl
   if (doc.vat_registered) foot.push(`<div class="c sm">${lbl(doc.prices_include_vat ? L.vatIncluded : L.vatExcluded)}</div>`);
   foot.push(pair(doc.footer_en, doc.footer_ar, 'c pre'));
 
-  const page = thermal ? '@page{margin:0}' : '@page{size:A4;margin:12mm}';
+  const page =
+    tpl.paper === '80mm' ? '@page{size:80mm auto;margin:0}' : tpl.paper === '58mm' ? '@page{size:58mm auto;margin:0}' : '@page{size:A4;margin:12mm}';
   const cls = tpl.paper === '80mm' ? 'p80' : tpl.paper === '58mm' ? 'p58' : 'pa4';
   return (
     `<!doctype html><html lang="${rtl ? 'ar' : 'en'}" dir="${rtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">` +

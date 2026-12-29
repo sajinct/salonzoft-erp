@@ -32,7 +32,7 @@ export function minus(a: number, b: number): number {
   imports: [TranslatePipe, TranslateDynamicPipe, LucideDynamicIcon, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="card w-[min(30rem,calc(100vw-2rem))] p-6" role="dialog" aria-modal="true">
+    <div class="card max-h-[90dvh] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto p-5 sm:p-6" role="dialog" aria-modal="true">
       <div class="mb-4 flex items-start justify-between">
         <div>
           <h2 class="text-lg font-semibold">{{ 'pos.takePayment' | t }}</h2>
@@ -51,7 +51,7 @@ export function minus(a: number, b: number): number {
       @if (due() > 0) {
         <div class="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
           @for (m of methods; track m) {
-            <button type="button" class="rounded-xl border px-2 py-2 text-sm font-medium" [class]="method() === m ? 'border-primary bg-primary-soft text-primary' : 'border-line'" (click)="method.set(m)">
+            <button type="button" class="min-h-12 rounded-xl border px-2 py-2.5 text-sm font-semibold transition active:scale-[0.98]" [class]="method() === m ? 'border-primary bg-primary-soft text-primary' : 'border-line hover:bg-surface-2'" (click)="method.set(m)">
               {{ 'pos.method.' + m | tx }}
             </button>
           }
@@ -78,10 +78,18 @@ export function minus(a: number, b: number): number {
             </div>
           }
         </div>
+        @if (method() === 'cash' && quickCash().length > 0) {
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" class="btn-secondary btn-sm" (click)="setTendered(parsed() ?? due())">{{ 'pos.exact' | t }}</button>
+            @for (q of quickCash(); track q) {
+              <button type="button" class="btn-secondary btn-sm num" (click)="setTendered(q)">{{ q | money }}</button>
+            }
+          </div>
+        }
         @if (method() === 'voucher' && usableVouchers().length > 0) {
           <div class="mt-3 flex flex-wrap gap-2">
             @for (v of usableVouchers(); track v.id) {
-              <button type="button" class="rounded-xl border border-line px-3 py-1.5 text-start text-xs hover:border-primary" (click)="useVoucher(v)">
+              <button type="button" class="min-h-11 rounded-xl border border-line px-3 py-1.5 text-start text-xs hover:border-primary active:scale-[0.98]" (click)="useVoucher(v)">
                 <span class="block font-semibold">{{ 'pos.voucherKind.' + v.kind | tx }}</span>
                 <span class="num text-muted">{{ v.balance | money }}</span>
               </button>
@@ -89,9 +97,9 @@ export function minus(a: number, b: number): number {
           </div>
         }
         @if (change() !== null) {
-          <p class="mt-3 rounded-xl bg-success-soft px-3 py-2 text-sm">{{ 'pos.changeDue' | t }}: <strong class="num">{{ change() | money }}</strong></p>
+          <p class="mt-3 rounded-xl bg-success-soft px-3.5 py-2.5 text-sm">{{ 'pos.changeDue' | t }}: <strong class="num text-base">{{ change() | money }}</strong></p>
         }
-        <button type="button" class="btn-primary mt-4 w-full" [disabled]="busy() || parsed() === null" (click)="take()">
+        <button type="button" class="btn-primary mt-4 h-12 w-full text-base" [disabled]="busy() || parsed() === null" (click)="take()">
           {{ busy() ? ('common.saving' | t) : ('pos.receive' | t: { amount: (parsed() ?? 0 | money) }) }}
         </button>
       } @else {
@@ -137,9 +145,19 @@ export class PaymentDialog {
     this.amount.set(String(Math.min(v.balance, this.due())));
   }
 
+  protected setTendered(value: number): void {
+    this.tendered.set(String(value));
+  }
+
   protected readonly parsed = computed(() => {
     const v = parseAmount(this.amount());
     return v !== null && v > 0 && v <= this.due() ? v : null;
+  });
+  protected readonly quickCash = computed(() => {
+    const target = this.parsed() ?? this.due();
+    if (target <= 0) return [];
+    const candidates = [Math.ceil(target), 5, 10, 20, 50, 100];
+    return [...new Set(candidates.filter((n) => n > target))].sort((a, b) => a - b).slice(0, 4);
   });
   protected readonly change = computed(() => {
     const t = parseAmount(this.tendered());
@@ -190,7 +208,7 @@ export interface DrawerDialogData {
   imports: [TranslatePipe, LucideDynamicIcon, MoneyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="card w-[min(26rem,calc(100vw-2rem))] p-6" role="dialog" aria-modal="true">
+    <div class="card max-h-[90dvh] w-[min(26rem,calc(100vw-2rem))] overflow-y-auto p-6" role="dialog" aria-modal="true">
       <div class="mb-4 flex items-center justify-between">
         <h2 class="text-lg font-semibold">{{ (data.session ? 'pos.closeDrawer' : 'pos.openDrawer') | t }}</h2>
         <button type="button" class="btn-icon" (click)="ref.close(done())" [attr.aria-label]="'common.close' | t"><svg lucideIcon="x" [size]="18"></svg></button>

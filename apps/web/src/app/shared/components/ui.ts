@@ -10,14 +10,14 @@ import { ToastService } from '../../core/services/toast.service';
   selector: 'sz-page-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
         <h1 class="page-title">{{ heading() }}</h1>
         @if (subtitle()) {
-          <p class="mt-1 text-sm text-muted">{{ subtitle() }}</p>
+          <p class="mt-0.5 text-xs sm:text-sm text-muted">{{ subtitle() }}</p>
         }
       </div>
-      <div class="flex items-center gap-2"><ng-content /></div>
+      <div class="flex flex-wrap items-center gap-2"><ng-content /></div>
     </div>
   `,
 })
