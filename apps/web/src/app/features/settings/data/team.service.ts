@@ -92,4 +92,30 @@ export class TeamService {
   async setStatus(membershipId: string, status: 'active' | 'suspended'): Promise<void> {
     unwrap(await this.sb.rpc('set_member_status', { p_membership_id: membershipId, p_status: status }));
   }
+
+  /** Returns membership_id → 4-digit PIN (RLS returns all team PINs for team.manage, or only self). */
+  async listPins(tenantId: string): Promise<Record<string, string>> {
+    const rows = unwrap(
+      await this.sb.from('member_pins').select('membership_id, pin_code').eq('tenant_id', tenantId),
+    );
+    const map: Record<string, string> = {};
+    for (const r of rows) map[r.membership_id] = r.pin_code;
+    return map;
+  }
+
+  async myPin(tenantId: string, userId: string): Promise<{ membership_id: string; pin_code: string } | null> {
+    const rows = unwrap(
+      await this.sb
+        .from('member_pins')
+        .select('membership_id, pin_code')
+        .eq('tenant_id', tenantId)
+        .eq('user_id', userId)
+        .limit(1),
+    );
+    return rows[0] ?? null;
+  }
+
+  async regeneratePin(membershipId: string): Promise<string> {
+    return unwrap(await this.sb.rpc('regenerate_member_pin', { p_membership_id: membershipId }));
+  }
 }

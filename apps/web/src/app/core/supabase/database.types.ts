@@ -2142,6 +2142,41 @@ export type Database = {
           }
         ]
       }
+      member_pins: {
+        Row: {
+          created_at: string
+          membership_id: string
+          pin_code: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          membership_id: string
+          pin_code: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          membership_id?: string
+          pin_code?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_pins_membership_id_tenant_id_fkey"
+            columns: ["membership_id", "tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_memberships"
+            referencedColumns: ["id", "tenant_id"]
+          }
+        ]
+      }
       memberships: {
         Row: {
           created_at: string
@@ -2651,6 +2686,38 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "modules"
             referencedColumns: ["code"]
+          }
+        ]
+      }
+      pin_unlock_attempts: {
+        Row: {
+          actor_user_id: string | null
+          created_at: string
+          id: number
+          succeeded: boolean
+          tenant_id: string
+        }
+        Insert: {
+          actor_user_id?: string | null
+          created_at?: string
+          id?: never
+          succeeded?: boolean
+          tenant_id: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          created_at?: string
+          id?: never
+          succeeded?: boolean
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pin_unlock_attempts_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
           }
         ]
       }
@@ -5000,6 +5067,12 @@ export type Database = {
           p_points: number
         }
         Returns: Json
+      }
+      regenerate_member_pin: {
+        Args: {
+          p_membership_id: string
+        }
+        Returns: string
       }
       request_plan_change: {
         Args: {

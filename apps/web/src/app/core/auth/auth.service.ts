@@ -25,6 +25,13 @@ export class AuthService {
     if (error) throw toAppError(error);
   }
 
+  /** Complete a server-issued one-time magic-link token swap (used by terminal PIN unlock). */
+  async verifyPinToken(tokenHash: string): Promise<void> {
+    const { data, error } = await this.sb.auth.verifyOtp({ token_hash: tokenHash, type: 'magiclink' });
+    if (error) throw toAppError(error);
+    if (data.session) this.session.set(data.session);
+  }
+
   /** Returns true when a session exists immediately (i.e. email confirmation is disabled). */
   async signUp(email: string, password: string, fullName: string, lang: Lang, next = '/'): Promise<boolean> {
     const data = unwrap(

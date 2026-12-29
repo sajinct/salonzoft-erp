@@ -424,3 +424,7 @@ enabled = true
 # Called by pg_cron with a shared secret (Authorization: Bearer <NOTIFY_CRON_SECRET>), not a user JWT.
 [functions.notification-worker]
 verify_jwt = false
+
+# Verifies the locked terminal's JWT explicitly inside the function via auth.getUser().
+[functions.pin-unlock]
+verify_jwt = false

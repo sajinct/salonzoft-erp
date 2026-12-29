@@ -5,6 +5,7 @@ import { LucideDynamicIcon } from '@lucide/angular';
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../core/auth/auth.service';
+import { LockScreen, LockService } from '../core/auth/lock-screen';
 import { I18nService, TranslateDynamicPipe, TranslatePipe } from '../core/i18n/i18n.service';
 import { NavItem, visibleNav } from '../core/navigation/nav-items';
 import { AppUpdateService } from '../core/services/app-update.service';
@@ -14,7 +15,7 @@ import { TenantContextService } from '../core/tenant/tenant-context.service';
 
 @Component({
   selector: 'sz-app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideDynamicIcon, TranslatePipe, TranslateDynamicPipe, CdkMenuTrigger, CdkMenu, CdkMenuItem],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideDynamicIcon, TranslatePipe, TranslateDynamicPipe, CdkMenuTrigger, CdkMenu, CdkMenuItem, LockScreen],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="min-h-screen transition-[padding] duration-200" [class.lg:ps-60]="!collapsed()" [class.lg:ps-[4.5rem]]="collapsed()">
@@ -113,6 +114,9 @@ import { TenantContextService } from '../core/tenant/tenant-context.service';
           <button type="button" class="btn-icon" (click)="theme.toggle()" [attr.aria-label]="(theme.theme() === 'dark' ? 'shell.lightMode' : 'shell.darkMode') | t">
             <svg [lucideIcon]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="19"></svg>
           </button>
+          <button type="button" class="btn-icon" (click)="lockScreen()" [attr.aria-label]="'shell.lock' | t" [attr.title]="'shell.lock' | t">
+            <svg lucideIcon="lock" [size]="18"></svg>
+          </button>
           <button type="button" class="ms-1 flex h-11 items-center gap-2 rounded-xl px-2 hover:bg-surface-2" [cdkMenuTriggerFor]="userMenu">
             <span class="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent">{{ initials() }}</span>
             <svg lucideIcon="chevron-down" [size]="14" class="text-muted"></svg>
@@ -139,8 +143,8 @@ import { TenantContextService } from '../core/tenant/tenant-context.service';
               <svg lucideIcon="shield-check" [size]="18"></svg> {{ 'shell.platformAdmin' | t }}
             </a>
           }
-          <button cdkMenuItem type="button" class="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-danger hover:bg-danger-soft" (click)="signOut()">
-            <svg lucideIcon="log-out" [size]="18"></svg> {{ 'shell.signOut' | t }}
+          <button cdkMenuItem type="button" class="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-primary hover:bg-primary-soft" (click)="lockScreen()">
+            <svg lucideIcon="lock" [size]="18"></svg> {{ 'shell.lock' | t }}
           </button>
           <button cdkMenuItem type="button" class="mt-1 min-h-10 w-full border-t border-line px-3 pb-1 pt-2 text-start text-xs text-muted hover:text-ink" (click)="checkUpdates()">
             {{ 'update.version' | t: { version: updates.current.version, commit: updates.current.commit } }} · {{ 'update.check' | t }}
@@ -177,12 +181,17 @@ import { TenantContextService } from '../core/tenant/tenant-context.service';
       <main class="mx-auto w-full max-w-7xl px-3 py-3 sm:px-4 lg:px-5 lg:py-4">
         <router-outlet />
       </main>
+
+      @if (lock.isLocked()) {
+        <sz-lock-screen />
+      }
     </div>
   `,
 })
 export class AppShell {
   protected readonly ctx = inject(TenantContextService);
   protected readonly auth = inject(AuthService);
+  protected readonly lock = inject(LockService);
   protected readonly i18n = inject(I18nService);
   protected readonly theme = inject(ThemeService);
   protected readonly updates = inject(AppUpdateService);
@@ -300,6 +309,15 @@ export class AppShell {
     const found = await this.updates.check();
     // When found, the service worker downloads it and the update banner appears.
     this.toast.success(this.i18n.t(found ? 'update.downloading' : 'update.latest'));
+  }
+
+  protected lockScreen(): void {
+    const tenantId = this.ctx.tenantId();
+    if (!tenantId) return;
+    const branchId = this.ctx.branchId() ?? this.ctx.branches().at(0)?.id ?? null;
+    const branch = this.ctx.branches().find((b) => b.id === branchId);
+    const branchName = branch ? this.i18n.pick(branch.name_en, branch.name_ar) : '';
+    this.lock.lock({ tenantId, branchId, businessName: this.businessName(), branchName });
   }
 
   protected async signOut(): Promise<void> {

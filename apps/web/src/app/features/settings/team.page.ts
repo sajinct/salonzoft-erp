@@ -198,7 +198,7 @@ export class AccessDialog {
       <div class="card overflow-x-auto">
         <table class="table">
           <thead>
-            <tr><th>{{ 'team.member' | t }}</th><th>{{ 'team.roles' | t }}</th><th>{{ 'team.branches' | t }}</th><th>{{ 'team.status' | t }}</th><th></th></tr>
+            <tr><th>{{ 'team.member' | t }}</th><th>{{ 'team.roles' | t }}</th><th>{{ 'team.branches' | t }}</th><th>{{ 'pin.label' | t }}</th><th>{{ 'team.status' | t }}</th><th></th></tr>
           </thead>
           <tbody>
             @for (m of members(); track m.membership_id) {
@@ -220,6 +220,25 @@ export class AccessDialog {
                   }
                 </td>
                 <td class="text-sm">{{ m.is_owner || m.all_branches ? ('shell.allBranches' | t) : branchNames(m.branch_ids) }}</td>
+                <td class="whitespace-nowrap">
+                  @if (pins()[m.membership_id]; as code) {
+                    <div class="inline-flex items-center gap-1">
+                      <span class="num rounded-lg bg-surface-2 px-2 py-1 text-xs font-semibold tracking-widest" dir="ltr">
+                        {{ revealedPins().has(m.membership_id) ? code : '••••' }}
+                      </span>
+                      <button type="button" class="btn-icon h-8 w-8" (click)="toggleRevealPin(m.membership_id)" [attr.aria-label]="(revealedPins().has(m.membership_id) ? 'pin.hide' : 'pin.show') | t">
+                        <svg [lucideIcon]="revealedPins().has(m.membership_id) ? 'eye-off' : 'eye'" [size]="14"></svg>
+                      </button>
+                      @if (canManage() || m.user_id === auth.user()?.id) {
+                        <button type="button" class="btn-icon h-8 w-8" (click)="regeneratePin(m)" [attr.aria-label]="'pin.regenerate' | t" [attr.title]="'pin.regenerate' | t">
+                          <svg lucideIcon="refresh-cw" [size]="14"></svg>
+                        </button>
+                      }
+                    </div>
+                  } @else {
+                    <span class="text-xs text-muted">—</span>
+                  }
+                </td>
                 <td>
                   <span [class]="m.status === 'active' ? 'badge-success' : 'badge-warning'">{{ (m.status === 'active' ? 'common.active' : 'team.suspended') | t }}</span>
                 </td>
@@ -265,6 +284,8 @@ export class TeamPage implements OnInit {
   protected readonly members = signal<TeamMember[]>([]);
   protected readonly invitations = signal<Invitation[]>([]);
   protected readonly roles = signal<Role[]>([]);
+  protected readonly pins = signal<Record<string, string>>({});
+  protected readonly revealedPins = signal<Set<string>>(new Set());
   protected readonly canManage = computed(() => this.ctx.can('team.manage'));
   protected readonly maxStaff = computed(() => this.ctx.context()?.subscription?.max_staff ?? null);
 
@@ -276,14 +297,16 @@ export class TeamPage implements OnInit {
     const tenantId = this.ctx.tenantId();
     if (!tenantId) return;
     try {
-      const [members, invitations, roles] = await Promise.all([
+      const [members, invitations, roles, pins] = await Promise.all([
         this.team.listMembers(tenantId),
         this.canManage() ? this.team.listPendingInvitations(tenantId) : Promise.resolve([]),
         this.rolesService.load(tenantId).then((r) => r.roles),
+        this.team.listPins(tenantId).catch(() => ({} as Record<string, string>)),
       ]);
       this.members.set(members);
       this.invitations.set(invitations);
       this.roles.set(roles);
+      this.pins.set(pins);
     } catch (err) {
       this.toast.error(err);
     } finally {
@@ -333,6 +356,26 @@ export class TeamPage implements OnInit {
     try {
       await this.team.setStatus(member.membership_id, suspend ? 'suspended' : 'active');
       await this.load();
+    } catch (err) {
+      this.toast.error(err);
+    }
+  }
+
+  protected toggleRevealPin(membershipId: string): void {
+    this.revealedPins.update((prev) => {
+      const next = new Set(prev);
+      if (next.has(membershipId)) next.delete(membershipId);
+      else next.add(membershipId);
+      return next;
+    });
+  }
+
+  async regeneratePin(member: TeamMember): Promise<void> {
+    try {
+      const next = await this.team.regeneratePin(member.membership_id);
+      this.pins.update((map) => ({ ...map, [member.membership_id]: next }));
+      this.revealedPins.update((prev) => new Set(prev).add(member.membership_id));
+      this.toast.success(this.i18n.t('pin.regenerated'));
     } catch (err) {
       this.toast.error(err);
     }
