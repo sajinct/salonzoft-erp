@@ -31,7 +31,7 @@ import { TenantContextService } from '../core/tenant/tenant-context.service';
         [class.-translate-x-full]="!menuOpen() && !i18n.isRtl()"
         [class.translate-x-full]="!menuOpen() && i18n.isRtl()"
       >
-        <div class="flex h-14 items-center gap-3 px-4" [class.lg:justify-center]="collapsed()" [class.lg:px-2]="collapsed()">
+        <div class="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4" [class.lg:justify-center]="collapsed()" [class.lg:px-2]="collapsed()">
           <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-on-primary"><svg lucideIcon="sparkles" [size]="18"></svg></span>
           <div class="min-w-0" [class.lg:hidden]="collapsed()">
             <p class="font-[family-name:var(--font-display)] text-base font-semibold leading-tight">{{ 'app.name' | t }}</p>
@@ -39,11 +39,11 @@ import { TenantContextService } from '../core/tenant/tenant-context.service';
           </div>
         </div>
 
-        <nav class="flex-1 overflow-y-auto overscroll-contain px-2.5 py-2" aria-label="Main">
-          @for (section of sections(); track section.key) {
+        <nav class="no-scrollbar flex-1 overflow-y-auto overscroll-contain px-2.5 py-2" aria-label="Main">
+          @for (section of sections(); track section.key; let first = $first) {
             <p class="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted" [class.lg:hidden]="collapsed()">{{ section.label }}</p>
-            @if (collapsed()) {
-              <div class="my-2 hidden border-t border-line/70 first:hidden lg:block"></div>
+            @if (collapsed() && !first) {
+              <div class="my-2 hidden border-t border-line/70 lg:block"></div>
             }
             @for (item of section.items; track item.path) {
               <a
